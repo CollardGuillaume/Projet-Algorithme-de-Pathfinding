@@ -4,10 +4,10 @@ CFLAGS = -o
 TARGET = main
 SRC = main.c
 
-all: 
-    $(CC) $(CFLAGS) $(TARGET) $(SRC)
+all:
+	$(CC) $(CFLAGS) $(TARGET) $(SRC)
 
 clean:
-    rm -f $(TARGET)
+	rm -f $(TARGET)
 
 re: clean all
