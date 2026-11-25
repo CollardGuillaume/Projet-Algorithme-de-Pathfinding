@@ -2,7 +2,7 @@
 CC = gcc
 CFLAGS = -o
 TARGET = main
-SRC = main.c
+SRC = $(wildcard *.c)
 
 all:
 	$(CC) $(CFLAGS) $(TARGET) $(SRC)

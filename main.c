@@ -1,11 +1,13 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "library.h"
 
 int main(int argc, char * argv[]) {
 
-        FILE * file;
-        char buffer[256];
+//	char * file_name = argv[0];
+
+	FILE * file;
 
         file = fopen("Chemin.txt", "r");
 
@@ -14,13 +16,9 @@ int main(int argc, char * argv[]) {
                 return -1;
         }
 
-        else {
-                while (fgets(buffer, sizeof(buffer), file) != NULL) {
+	get_start(file);
+	get_end(file);
 
-                        printf("%s %ld\n", buffer, sizeof(buffer));
-
-                }
-        }
         fclose(file);
 
         return 0;
