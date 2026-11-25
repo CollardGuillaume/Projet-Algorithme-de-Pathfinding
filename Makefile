@@ -1,7 +1,7 @@
 # Variables
 CC = gcc
 CFLAGS = -o
-TARGET = main
+TARGET = pathfinding
 SRC = $(wildcard *.c)
 
 all:
