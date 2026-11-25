@@ -10,3 +10,7 @@ typedef struct n{
 void get_start(FILE *);
 
 void get_end(FILE *);
+
+void nmb_nodes(FILE *);
+
+void nmb_links(FILE *);

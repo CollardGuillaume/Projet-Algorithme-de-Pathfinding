@@ -53,6 +53,52 @@ void get_end(FILE * file) {
 
         }
 
-        printf("end: %d\n", value_end);
+        printf("end: %d\n", tail->id);
+
+}
+
+void nmb_nodes(FILE * file) {
+
+        char buffer[256];
+        int value_nmb = 0;
+
+        rewind(file);
+
+        while (fgets(buffer, sizeof(buffer), file) != NULL) {
+
+                if (buffer[0] != '#') {
+                        value_nmb += 1;
+                }
+
+		if (buffer[1] == 'l') {
+			break;
+		}
+
+        }
+
+        printf("nodes: %d\n", value_nmb);
+
+}
+
+void nmb_links(FILE * file) {
+
+        char buffer[256];
+        int value_nmb = 0;
+
+        rewind(file);
+
+        while (fgets(buffer, sizeof(buffer), file) != NULL) {
+
+                if (buffer[1] == 'l') {
+
+			while (fgets(buffer, sizeof(buffer), file) != NULL) {
+				value_nmb += 1;
+			}
+
+                }
+
+        }
+
+        printf("links: %d\n", value_nmb);
 
 }

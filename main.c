@@ -18,6 +18,8 @@ int main(int argc, char * argv[]) {
 
 	get_start(file);
 	get_end(file);
+	nmb_nodes(file);
+	nmb_links(file);
 
         fclose(file);
 
