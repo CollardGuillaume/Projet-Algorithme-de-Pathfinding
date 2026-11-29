@@ -21,6 +21,7 @@ int main(int argc, char **argv) {
         }
         
         nmb_nodes(file);
+        printf("nodes: %d\n", nmb_nodes(file));
         nmb_links(file);
         get_start(file);
         get_end(file);
