@@ -1,28 +1,32 @@
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
 #include "library.h"
 
-int main(int argc, char * argv[]) {
 
-//	char * file_name = argv[0];
 
-	FILE * file;
+int main(int argc, char **argv) {
 
-        file = fopen("Chemin.txt", "r");
+    int error;
 
+    if (argc != 2) {
+        return FILE_NOT_FOUND; }
+
+        error = check_file_errors(argv[1]);
+    
+        if (error !=0) {
+        return error;
+    }
+
+    FILE *file = fopen(argv[1], "r");
         if (file == NULL) {
-                printf("Le fichier est vide");
-                return -1;
+            return FILE_NOT_FOUND;
         }
-
-	get_start(file);
-	get_end(file);
-	nmb_nodes(file);
-	nmb_links(file);
-
+        
+        nmb_nodes(file);
+        nmb_links(file);
+        get_start(file);
+        get_end(file);
+    
         fclose(file);
 
-        return 0;
-
+    return 0;
 }
+
