@@ -20,7 +20,7 @@ typedef struct n {
     struct n **links;
     int link_count;
     int visited;
-    struct n *parent;
+    struct n *origin;
 } Node;
 
 Node **init_node(char *filename);
@@ -34,5 +34,8 @@ int nmb_nodes(FILE *file);
 int nmb_links(FILE *file);
 int get_start(FILE *file);
 int get_end(FILE *file);
+
+Node *collect_current_node(int id);
+void attribute_nodes_address(FILE *file, Node **nodes);
 
 #endif
