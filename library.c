@@ -1,6 +1,6 @@
 #include "library.h"
 
-
+/************ Define what makes file format valid ************/
 
 int check_file_format(FILE* file) {
 
@@ -39,7 +39,7 @@ int check_file_format(FILE* file) {
 }
 
 
-// Define function to return errors
+/************ Check if file can be read then integrate format filter ************/
 
 int check_file_errors(char *filename) {
 
@@ -57,6 +57,8 @@ int check_file_errors(char *filename) {
     return 0;
 
 }
+
+/************ Define the start of the node list ************/
 
 int get_start(FILE * file) {
 
@@ -77,6 +79,8 @@ int get_start(FILE * file) {
     return value_start;
 }
 
+/************ Define the end of the node list ************/
+
 int get_end(FILE * file) {
 
         char buffer[256];
@@ -96,6 +100,8 @@ int get_end(FILE * file) {
     printf("end: %d\n", value_end);
     return value_end;
 }
+
+/************ Count the number of nodes ************/
 
 int nmb_nodes(FILE * file) {
 
@@ -119,10 +125,11 @@ int nmb_nodes(FILE * file) {
                     value_nmb += 1;
                 }
         }
-        printf("nodes: %d\n", value_nmb);
         return value_nmb; 
 
 }
+
+/************ Count the number of links ************/
 
 int nmb_links(FILE * file) {
 
@@ -148,9 +155,67 @@ int nmb_links(FILE * file) {
     return value_nmb; 
 }
 
-        
+/************ Create dynamic table for nodes ************/
 
-        
+Node *collect_current_node(int id)
+{
+    Node *new_node = (Node *)malloc(sizeof(Node));
+
+    if (new_node == NULL)
+        return NULL;
+    new_node->id = id;
+    new_node->links = NULL;
+    new_node->link_count = 0;
+    new_node->visited = 0;
+    new_node->origin = NULL;
+    return new_node;
+}
+
+/************ Insert collected nodes in the dynamic table ************/
+
+void attribute_nodes_address(FILE *file, Node **nodes) {
+
+    rewind(file);
+
+        char buffer[256];
+        int nodes_detect = 0;
+        int id;
+        int i = 0;
+
+        while (fgets(buffer, sizeof(buffer), file) != NULL) {
+            buffer[strcspn(buffer, "\r\n")] = '\0';
+
+            if (strcmp(buffer, "#nodes") == 0) {
+                nodes_detect = 1;
+            }
+            if (strcmp(buffer, "#links") == 0) {
+            break;
+            }
+            if (nodes_detect == 1 && sscanf(buffer, "%d", &id) == 1) {
+                nodes[i] = collect_current_node(id);
+                i++;
+            }
+        }
+        nodes[i] = NULL;
+}
+
+/************ Gather functions to establish the graph initalizer ************/
+
+Node **init_node(char *filename)
+{
+    FILE *file = fopen(filename, "r");
+    int count;
+    Node **nodes;
+
+    if (file == NULL) 
+        return NULL;
+    count = nmb_nodes(file);
+    nodes = (Node **)malloc(sizeof(Node *) * (count + 1));
+    attribute_nodes_address(file, nodes);
+    fclose(file);
+    return nodes;
+}
+
 
 
 
