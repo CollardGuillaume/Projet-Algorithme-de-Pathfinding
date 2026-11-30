@@ -1,5 +1,9 @@
 #include "library.h"
 
+
+/************ Print isolated nodes if any exist ************/
+
+
 void display_unconnected(Node **unconnected) {
     int i = 0;
 
@@ -15,10 +19,18 @@ void display_unconnected(Node **unconnected) {
     printf("\n");
 }
 
+
+/************ Free graph memory and return exit code ************/
+
+
 int exit_graph(Node **nodes, int code) {
     free_nodes(nodes);
     return code;
 }
+
+
+/************ Build graph, display isolated nodes and path ************/
+
 
 int run_graph(char *filename, int size, int start_id, int end_id) {
     Node **nodes = init_node(filename);
@@ -40,6 +52,9 @@ int run_graph(char *filename, int size, int start_id, int end_id) {
 }
 
 
+/************ Extract metadata and launch pathfinding ************/
+
+
 int process_file(FILE *file, char *filename) {
     int size = nmb_nodes(file);
     int links = nmb_links(file);
@@ -51,12 +66,14 @@ int process_file(FILE *file, char *filename) {
         return NO_START_NODE;
     if (end_id == -1)
         return NO_END_NODE;
-    printf("nodes: %d\n", size);
-    printf("links: %d\n", links);
-    printf("start: %d\n", start_id);
-    printf("end: %d\n", end_id);
+    printf("nodes: %d\nlinks: %d\n", size, links);
+    printf("start: %d\nend: %d\n", start_id, end_id);
     return run_graph(filename, size, start_id, end_id);
 }
+
+
+/************ Entry point and argument validation ************/
+
 
 int main(int argc, char **argv) {
     int error;
