@@ -1,10 +1,11 @@
 #include "library.h"
 
 
-/************ Define what makes file format valid ************/
+/************ Validate required sections in file ************/
 
 
 int validate_sections(int nodes, int links, int start, int end) {
+    
     if (!nodes || !links)
         return BAD_FILE_FORMAT;
     if (!start)
@@ -14,7 +15,12 @@ int validate_sections(int nodes, int links, int start, int end) {
     return 0;
 }
 
+
+/************ Check if file structure is valid ************/
+
+
 int check_file_format(FILE *file) {
+
     char buffer[256];
     int nodes = 0, links = 0, start = 0, end = 0;
 
@@ -34,7 +40,7 @@ int check_file_format(FILE *file) {
 }
 
 
-/************ Check if file can be read then integrate format filter ************/
+/************ Check file access and format filter for errors ************/
 
 
 int check_file_errors(char *filename) {
@@ -51,7 +57,7 @@ int check_file_errors(char *filename) {
 }
 
 
-/************ Define the start of the node list ************/
+/************ Retrieve start node id from file ************/
 
 
 int get_start(FILE * file) {
@@ -74,7 +80,7 @@ int get_start(FILE * file) {
 }
 
 
-/************ Define the end of the node list ************/
+/************ Retrieve end node id from file ************/
 
 
 int get_end(FILE * file) {
@@ -97,7 +103,7 @@ int get_end(FILE * file) {
 }
 
 
-/************ Count the number of nodes ************/
+/************ Count total number of nodes in file ************/
 
 
 int nmb_nodes(FILE * file) {
@@ -123,7 +129,7 @@ int nmb_nodes(FILE * file) {
 }
 
 
-/************ Count the number of links ************/
+/************ Count total number of links in file ************/
 
 
 int nmb_links(FILE * file) {
@@ -138,17 +144,17 @@ int nmb_links(FILE * file) {
 
         while (fgets(buffer, sizeof(buffer), file) != NULL) {
             buffer[strcspn(buffer, "\r\n")] = '\0';
-                if (strcmp(buffer, "#links") == 0) {
-                links_detect += 1; }
-                if (links_detect == 1 && sscanf(buffer,"%d-%d", &id1, &id2) == 2) {
-                    value_nmb += 1;
-                }
+            if (strcmp(buffer, "#links") == 0) {
+            links_detect += 1; }
+            if (links_detect == 1 && sscanf(buffer,"%d-%d", &id1, &id2) == 2) {
+                value_nmb += 1;
+            }
 		}
     return value_nmb; 
 }
 
 
-/************ Create dynamic table for nodes ************/
+/************ Allocate and initialize current node  ************/
 
 
 Node *collect_current_node(int id)
@@ -193,7 +199,7 @@ void attribute_nodes_address(FILE *file, Node **nodes) {
 }
 
 
-/************ Gather functions to establish the graph initalizer ************/
+/********** Gather nodes and links to establish the graph initalizer **********/
 
 
 Node **init_node(char *filename)
@@ -215,7 +221,7 @@ Node **init_node(char *filename)
 }
 
 
-/********** Get node's value back from its id **********/
+/*********** Get node's id back from its pointer ***********/
 
 
 Node *retrieve_node_from_id(Node **nodes, int id) {
@@ -231,7 +237,7 @@ Node *retrieve_node_from_id(Node **nodes, int id) {
 }
 
 
-/**********  **********/
+/*********** Add an adjacent node to a node's links ***********/
 
 
 void implement_links(Node *node, Node *adjacent) {
@@ -249,7 +255,7 @@ void implement_links(Node *node, Node *adjacent) {
 }   
 
 
-/**********  **********/
+/********* Parse links section and make the connection bidirectional *********/
 
 
 void parse_links(FILE *file, Node **nodes) {
@@ -260,24 +266,26 @@ void parse_links(FILE *file, Node **nodes) {
 
     while (fgets(buffer, sizeof(buffer), file) != NULL) {
         buffer[strcspn(buffer, "\r\n")] = '\0';
-                if (strcmp(buffer, "#links") == 0) {
-                    links_detect += 1; }
-                if (links_detect == 1 && sscanf(buffer,"%d-%d", &id1, &id2) == 2) {
-                    Node *n1 = retrieve_node_from_id(nodes, id1);
-                    Node *n2 = retrieve_node_from_id(nodes, id2);
-                    if (n1 != NULL && n2 != NULL) {
-                        implement_links(n1, n2);
-                        implement_links(n2, n1);
-                    } 
+
+            if (strcmp(buffer, "#links") == 0) {
+                links_detect += 1; }
+            if (links_detect == 1 && sscanf(buffer,"%d-%d", &id1, &id2) == 2) {
+                Node *n1 = retrieve_node_from_id(nodes, id1);
+                Node *n2 = retrieve_node_from_id(nodes, id2);
+                if (n1 != NULL && n2 != NULL) {
+                    implement_links(n1, n2);
+                    implement_links(n2, n1);
                 } 
+            } 
     }
 }
 
 
-/**********  **********/
+/*********** Add unvisited adjacent nodes to BFS queue ***********/
 
 
 Node **add_adjacent_node(Node **nodes_list, Node*current, int *total) {
+
     int count = *total;
 
     for (int i = 0; i < current->link_count; i++) {
@@ -295,7 +303,7 @@ Node **add_adjacent_node(Node **nodes_list, Node*current, int *total) {
 }
 
 
-/**********  **********/
+/*********** Display all connected nodes from start ***********/
 
 
 void display_nodes(Node *start) {
@@ -303,8 +311,8 @@ void display_nodes(Node *start) {
     int head = 0; int tail = 1; 
     Node **nodes_list;
 
-    if(start == NULL) 
-        return; 
+    if (start == NULL) {
+        return; }
     nodes_list = malloc(sizeof(Node *));
     nodes_list[0] = start;
     start->visited = 1;
@@ -321,20 +329,22 @@ void display_nodes(Node *start) {
 }
 
 
-/**********  **********/
+/*********** Mark all nodes connected to head as visited ***********/
 
 
 void sort_connected(Node *head) {
+
     int total = 1;
     int index = 0;
     Node **unchecked;
 
-    if(head == NULL) {
-        return;    
-    }
+    if (head == NULL) {
+        return; }
+
     unchecked = malloc(sizeof(Node *));
     unchecked[0] = head;
     head->visited = 1;
+    
     while (index < total) {
         Node *current = unchecked[index];
         unchecked = add_adjacent_node(unchecked, current, &total);
@@ -344,10 +354,11 @@ void sort_connected(Node *head) {
 }
 
 
-/**********  **********/
+/*********** Reset visitid flags and parent pointers ***********/
 
 
 void reset_visited(Node **nodes, int size) {
+
     int index = 0;
 
     while (index < size) {
@@ -358,7 +369,7 @@ void reset_visited(Node **nodes, int size) {
 }
 
 
-/**********  **********/
+/*********** Return array of nodes isolated from head ***********/
 
 
 Node **get_unconnected_nodes(Node **nodes, int size, Node *head) {
@@ -379,10 +390,11 @@ Node **get_unconnected_nodes(Node **nodes, int size, Node *head) {
 }
 
 
-/**********  **********/
+/*********** Find shortest path from start do end via BFS ***********/
 
 
 int find_path(Node **nodes, int size, Node *start, Node *end) {
+
     int total = 1;
     int index = 0;
     Node **to_visit = malloc(sizeof(Node *));
@@ -399,10 +411,11 @@ int find_path(Node **nodes, int size, Node *start, Node *end) {
 }
 
 
-/**********  **********/
+/*********** Print shortest path from start to end ***********/
 
 
 void print_path(Node *end, int size) {
+
     int *path = malloc(sizeof(int) * size);
     int count = 0;
     Node *current = end;
@@ -410,23 +423,25 @@ void print_path(Node *end, int size) {
     while (current != NULL) {
         path[count] = current->id;
         count++;
-        current = current->parent;
-    }
-    printf("pathfinding:\n");
+        current = current->parent;}
+        printf("pathfinding:\n");
+
     for (int i = count - 1; i >= 0; i--) {
         printf("%d", path[i]);
-        if (i > 0)
+        if (i > 0) {
             printf(" ");
+        }
     }
     printf("\n");
     free(path);
 }
 
 
-/**********  **********/
+/********** Free all allocated nodes and link array **********/
 
 
 void free_nodes(Node **nodes) {
+
     int i = 0;
 
     if (nodes == NULL)
@@ -438,11 +453,4 @@ void free_nodes(Node **nodes) {
     }
     free(nodes);
 }
-
-
-
-
-
-
-
 
